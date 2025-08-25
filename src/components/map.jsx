@@ -1,60 +1,39 @@
-import { useEffect, useState } from "react";
-import { on } from "../services/socket";
+import React, { useEffect } from "react";
+import { MapContainer, TileLayer, useMap } from "react-leaflet";
+import Drones from "./drone/Drones";
+import "leaflet/dist/leaflet.css";
+import useDroneStore from "../services/droneStore";
+// Map component does not render DroneList anymore. Drone list is in a modal.
 
-export default function Map() {
-    const [droneData, setDroneData] = useState(null);
+function FollowSelectedDrone() {
+  const { selectedDrone, getDroneByRegistration, drones } = useDroneStore();
+  const map = useMap();
 
-    useEffect(() => {
-        const unsubscribe = on('message', (data) => {
-            console.log('Received drone data:', data);
-            setDroneData(data.features);
-        });
+  useEffect(() => {
+    if (!selectedDrone) return;
+    const latest = getDroneByRegistration(selectedDrone.registration) || selectedDrone;
+    const coords = latest?.coordinates;
+    if (!coords) return;
+    const latlng = [coords[1], coords[0]];
+    map.setView(latlng, map.getZoom(), { animate: true });
+  }, [selectedDrone, getDroneByRegistration, drones, map]);
 
-        // Cleanup function
-        return unsubscribe;
-    }, []);
-
-    const renderDrones = () => {
-        if (!droneData) return null;
-        
-        return droneData.map((drone, index) => {
-            const [longitude, latitude] = drone.geometry.coordinates;
-            
-            // Convert coordinates to pixel positions (this is a simplified example)
-            // In a real implementation, you'd use proper coordinate transformation
-            const x = (longitude + 180) * (window.innerWidth / 360);
-            const y = (90 - latitude) * (window.innerHeight / 180);
-            
-            return (
-                <div
-                    key={drone.id || index}
-                    className="absolute transform -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-                    style={{
-                        left: `${x}px`,
-                        top: `${y}px`,
-                    }}
-                >
-                    <img 
-                        src="/icon/drone.svg" 
-                        alt="Drone" 
-                        className="w-8 h-8"
-                    />
-                    {drone.properties && (
-                        <div className="bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded mt-1">
-                            {drone.properties.name || `Drone ${index + 1}`}
-                        </div>
-                    )}
-                </div>
-            );
-        });
-    };
-
-    return (
-        <div 
-            className="w-full h-full bg-cover bg-center bg-no-repeat relative" 
-            style={{ backgroundImage: 'url(/map.png)' }}
-        >
-            {renderDrones()}
-        </div>
-    )
+  return null;
 }
+
+const MapComponent = () => {
+
+  return (
+    <div className="flex-1 z-10">
+      <MapContainer center={[31.9539, 35.9106]} zoom={12} zoomControl={false} className="w-full h-full">
+        <TileLayer
+          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        />
+        <FollowSelectedDrone />
+        <Drones />
+      </MapContainer>
+    </div>
+  );
+};
+
+export default MapComponent;
