@@ -1,6 +1,6 @@
 import { io } from 'socket.io-client';
 
-const URL = process.env.VITE_SOCKET_URL || 'http://localhost:9013';
+const URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:9013';
 
 let socket;
 
