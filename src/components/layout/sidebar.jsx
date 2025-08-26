@@ -2,7 +2,7 @@ import dashboard from '/icon/dashboard-svgrepo-com-2.svg'
 import map from '/icon/location-svgrepo-com-2.svg'
  import { useState } from 'react'
 
-export default function Sidebar({ onMapClick }) {
+export default function Sidebar({ onMapClick, onDashboardClick }) {
     const [activeItem, setActiveItem] = useState('Dashboard')
 
     const menuItems = [
@@ -12,6 +12,7 @@ export default function Sidebar({ onMapClick }) {
     const handleItemClick = (itemName) => {
         setActiveItem(itemName)
         if (itemName === 'Map' && onMapClick) onMapClick()
+        if (itemName === 'Dashboard' && onDashboardClick) onDashboardClick()
     }
     return (
         <div className="w-32 bg-[#111111] flex flex-col items-center py-8 gap-6 border-r border-[#333333]">

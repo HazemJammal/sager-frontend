@@ -8,6 +8,7 @@ const useDroneStore = create()(
       drones: new Map(), // Map<registration, Drone>
       selectedDrone: null,
       isConnected: false,
+      isModalOpen: false,
 
       // Actions
       updateDrones: (featureCollection) => {
@@ -23,10 +24,14 @@ const useDroneStore = create()(
             const pathHistory = existing?.pathHistory ? [...existing.pathHistory] : [];
             pathHistory.push({ coordinates, timestamp });
 
+            // Set flight start time when drone first appears
+            const flightStartTime = existing?.flightStartTime ?? timestamp;
+
             drones.set(registration, {
               ...feature.properties,
               coordinates,
               pathHistory,
+              flightStartTime,
               lastUpdated: timestamp
             });
           });
@@ -54,31 +59,47 @@ const useDroneStore = create()(
         return get().drones.get(registration);
       },
 
-      getDronePath: (registration) => {
-        return get().drones.get(registration)?.pathHistory ?? [];
-      },
-
       getDronesArray: () => {
         return Array.from(get().drones.values());
       },
 
-      getDronesCount: () => {
-        return get().drones.size;
-      },
-
-      // Remove inactive drones (optional - for cleanup if needed)
-      removeInactiveDrones: (timeoutMs = 30000) => {
-        const drones = new Map(get().drones);
-        const now = Date.now();
-        
-        drones.forEach((drone, registration) => {
-          if (now - drone.lastUpdated > timeoutMs) {
-            drones.delete(registration);
+      getRedDronesCount: () => {
+        const drones = get().drones;
+        let count = 0;
+        drones.forEach((drone) => {
+          const reg = String(drone.registration || "");
+          const secondSegment = reg.split("-")[1] || reg;
+          const startsWithB = secondSegment.trim().toUpperCase().startsWith("B");
+          if (!startsWithB) {
+            count++;
           }
         });
+        return count;
+      },
+
+
+      getDroneFlightTime: (registration) => {
+        const drone = get().drones.get(registration);
+        if (!drone?.flightStartTime) return 0;
+        return Date.now() - drone.flightStartTime;
+      },
+
+      getFormattedFlightTime: (registration) => {
+        const flightTimeMs = get().getDroneFlightTime(registration);
+        const hours = Math.floor(flightTimeMs / (1000 * 60 * 60));
+        const minutes = Math.floor((flightTimeMs % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((flightTimeMs % (1000 * 60)) / 1000);
         
-        set({ drones }, false, 'removeInactiveDrones');
-      }
+        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      },
+      openModal: () => {
+        set({ isModalOpen: true }, false, 'openModal');
+      },
+
+      closeModal: () => {
+        set({ isModalOpen: false }, false, 'closeModal');
+      },
+
     }),
     {
       name: 'drone-store'

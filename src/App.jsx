@@ -1,23 +1,29 @@
 import "./App.css";
-import Navbar from "./components/navbar";
-import Sidebar from "./components/sidebar";
-import DroneModal from "./components/drone/DroneModal";
-import DroneSocketBridge from "./components/drone/DroneSocketBridge";
-import { useState } from "react";
-import MapComponent from "./components/map";
+import "leaflet/dist/leaflet.css";
+import { 
+  DroneModal, 
+  DroneSocketBridge, 
+  DronesCount 
+} from "./components/drones";
+import { 
+  Navbar, 
+  Sidebar, 
+  Map as MapComponent 
+} from "./components/layout";
+import useDroneStore from "./services/droneStore";
 function App() {
-  const [isDroneModalOpen, setIsDroneModalOpen] = useState(false);
-  const openModal = () => setIsDroneModalOpen(true);
-  const closeModal = () => setIsDroneModalOpen(false);
+  const { isModalOpen, openModal, closeModal } = useDroneStore();
+
   return (
     <>
       <div className="flex flex-col h-screen">
         <DroneSocketBridge />
         <Navbar />
-        <div className="flex w-full flex-1">
-          <Sidebar onMapClick={openModal} />
-          <DroneModal isOpen={isDroneModalOpen} onClose={closeModal} />
+        <div className="flex w-full flex-1 relative">
+          <Sidebar onMapClick={openModal} onDashboardClick={closeModal} />
+          <DroneModal isOpen={isModalOpen} onClose={closeModal} />
           <MapComponent />
+          <DronesCount/>
         </div>
       </div>
     </>

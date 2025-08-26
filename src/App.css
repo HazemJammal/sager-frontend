@@ -1,0 +1,28 @@
+/* Custom tooltip arrow styling to make it black */
+.leaflet-tooltip-top:before {
+  border-top-color: #111111 !important;
+}
+
+.leaflet-tooltip-bottom:before {
+  border-bottom-color: #111111 !important;
+}
+
+.leaflet-tooltip-left:before {
+  border-left-color: #111111 !important;
+}
+
+.leaflet-tooltip-right:before {
+  border-right-color: #111111 !important;
+}
+
+/* Hide scrollbar while keeping functionality */
+.hide-scrollbar {
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari and Opera */
+}
